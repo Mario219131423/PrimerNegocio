@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
 
 const userSchema = new mongoose.Schema({
   nombre: { type: String, required: true },
@@ -7,5 +8,11 @@ const userSchema = new mongoose.Schema({
   fidelidadPuntos: { type: Number, default: 0 },
   direccionEnvio: { type: String, required: true }
 }, { timestamps: true });
+
+userSchema.pre('save', async function () {
+  if (!this.isModified('contrasena')) return;
+
+  this.contrasena = await bcrypt.hash(this.contrasena, 10);
+});
 
 module.exports = mongoose.model('User', userSchema);
